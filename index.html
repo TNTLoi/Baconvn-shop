@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BACONVN.COM — Shop Acc & Robux</title>
+  <style>
+    :root { --bg:#0b1120; --card:#111827; --line:#243247; --txt:#f8fafc; --muted:#94a3b8; --accent:#22c55e; --zalo:#38bdf8; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--txt); padding:14px; }
+    .wrap { max-width:560px; margin:0 auto; }
+    .top { display:flex; justify-content:space-between; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+    .brand { font-size:18px; font-weight:800; letter-spacing:.5px; }
+    .bal { font-size:14px; color:#86efac; font-weight:700; }
+    .sec { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+    h2 { margin:0 0 10px; font-size:15px; }
+    .item { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; background:#0b1324; }
+    .item-title { font-size:14px; font-weight:600; }
+    .item-sub { font-size:12px; color:var(--muted); margin-top:2px; }
+    .btn-buy { background:#334155; color:#fff; border:none; border-radius:8px; padding:8px 12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+    label { display:block; font-size:12px; color:var(--muted); margin:8px 0 4px; }
+    select, input, button.primary { width:100%; box-sizing:border-box; padding:10px; border-radius:8px; border:1px solid var(--line); font-size:14px; }
+    select, input { background:#0b1324; color:var(--txt); }
+    button.primary { margin-top:10px; background:var(--accent); color:#052e16; font-weight:800; border:none; cursor:pointer; }
+    pre { margin:10px 0 0; background:#020617; border:1px solid var(--line); padding:10px; border-radius:8px; font-size:12px; overflow:auto; }
+    .log { font-size:12px; padding:7px 0; border-bottom:1px solid var(--line); }
+    .log:last-child { border-bottom:none; }
+    .zalo { display:block; text-align:center; padding:11px; border-radius:10px; background:#0c4a6e; color:var(--zalo); text-decoration:none; font-weight:700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">BACONVN.COM</div>
+      <div class="bal">Số dư: <span id="balance">0đ</span></div>
+    </div>
+
+    <div class="sec">
+      <h2>Danh mục nổi bật</h2>
+      <div class="item">
+        <div>
+          <div class="item-title">Random Acc 19k Lv1500 - Lv2800</div>
+          <div class="item-sub">19.000đ • Acc random cấp trong khung</div>
+        </div>
+        <button class="btn-buy" type="button" onclick="buyItem('Random Acc 19k Lv1500 - Lv2800', 19000)">Mua</button>
+      </div>
+      <div class="item">
+        <div>
+          <div class="item-title">Acc Max Level (Godhuman+CDK)</div>
+          <div class="item-sub">Liên hệ / kiểm tra kho trước khi giao</div>
+        </div>
+        <button class="btn-buy" type="button" onclick="buyItem('Acc Max Level (Godhuman+CDK)', 0)">Đặt</button>
+      </div>
+    </div>
+
+    <div class="sec">
+      <h2>Nạp thẻ cào</h2>
+      <label for="telco">Nhà mạng</label>
+      <select id="telco">
+        <option value="VIETTEL">Viettel</option>
+        <option value="VINAPHONE">Vinaphone</option>
+        <option value="MOBIFONE">Mobifone</option>
+      </select>
+
+      <label for="amount">Mệnh giá</label>
+      <select id="amount">
+        <option value="10000">10.000đ</option>
+        <option value="20000">20.000đ</option>
+        <option value="50000">50.000đ</option>
+        <option value="100000">100.000đ</option>
+      </select>
+
+      <label for="serial">Serial</label>
+      <input id="serial" placeholder="Nhập serial thẻ" />
+
+      <label for="code">Mã thẻ</label>
+      <input id="code" placeholder="Nhập mã thẻ" />
+
+      <button class="primary" id="btnCard" type="button">NẠP THẺ NGAY</button>
+      <pre id="cardOut">Chờ gửi thẻ...</pre>
+    </div>
+
+    <div class="sec">
+      <h2>Lịch sử</h2>
+      <div id="history" class="item-sub">Chưa có giao dịch.</div>
+    </div>
+
+    <a class="zalo" href="https://zalo.me/" target="_blank" rel="noopener">Liên hệ Admin Zalo</a>
+  </div>
+
+  <script>
+    const API_URL = 'https://baconvn-api.onrender.com/api/card/submit';
+    let balance = 0;
+    const history = [];
+
+    const fmt = (n) => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+    function renderHistory() {
+      const el = document.getElementById('history');
+      el.innerHTML = history.length
+        ? history.map(h => `<div class="log">${h}</div>`).join('')
+        : 'Chưa có giao dịch.';
+    }
+
+    function buyItem(name, price) {
+      if (price > 0 && balance < price) {
+        alert('Số dư chưa đủ, nạp thẻ test hoặc liên hệ Zalo admin.');
+        return;
+      }
+      if (price > 0) {
+        balance -= price;
+        document.getElementById('balance').textContent = fmt(balance);
+      }
+      history.unshift(`Đơn: ${name} (${price ? fmt(price) : 'Báo giá Zalo'})`);
+      renderHistory();
+      alert(`Đã ghi nhận "${name}". Nhắn Zalo admin kèm mã đơn để nhận acc.`);
+    }
+
+    document.getElementById('btnCard').addEventListener('click', async () => {
+      const out = document.getElementById('cardOut');
+      const payload = {
+        telco: document.getElementById('telco').value,
+        amount: Number(document.getElementById('amount').value),
+        serial: document.getElementById('serial').value.trim(),
+        code: document.getElementById('code').value.trim(),
+        requestId: String(Date.now())
+      };
+      if (!payload.serial || !payload.code) {
+        out.textContent = 'Thiếu serial hoặc mã thẻ.';
+        return;
+      }
+      out.textContent = 'Đang gửi thẻ...';
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+
+        if (data && data.ok && data.mock) {
+          balance += payload.amount;
+          document.getElementById('balance').textContent = fmt(balance);
+        }
+        history.unshift(`Thẻ ${payload.telco} ${fmt(payload.amount)} — ${data.ok ? 'OK' : 'FAIL'}`);
+        renderHistory();
+      } catch (e) {
+        out.textContent = 'Lỗi kết nối: ' + e.message;
+      }
+    });
+  </script>
+</body>
+</html>
