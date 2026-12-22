@@ -3195,17 +3195,6 @@
       });
     });
   </script>
-<script>
-  window.BACONVN_API = "https://baconvn-api.onrender.com";
 
-  async function baconvnSendCard(payload) {
-    const res = await fetch(`${window.BACONVN_API}/api/card`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    return res.json();
-  }
-</script>
 </body>
 </html>
