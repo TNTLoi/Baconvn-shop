@@ -2639,7 +2639,7 @@
       renderLeaderboard();
     }
 
-    function submitTopupCard() {
+    async function submitTopupCard() {
       if (isTopupBusy) return;
 
       const username = getLoggedInUsername();
@@ -2673,34 +2673,50 @@
         return;
       }
 
-      isTopupBusy = true;
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = "ĐANG XỬ LÝ THẺ...";
-      }
+        isTopupBusy = true;
+  if (btnEl) {
+    btnEl.disabled = true;
+    btnEl.textContent = "ĐANG GỬI...";
+  }
 
-      setTimeout(() => {
-        try {
-          const nextBalance = getBalanceForUser(username) + amount;
-          setBalanceForUser(username, nextBalance);
-          updateLeaderboardForUser(username, amount);
-          syncHeaderState();
+  const requestId = "CARD_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
 
-          if (serialEl) serialEl.value = "";
-          if (pinEl) pinEl.value = "";
+  try {
+    showToast("Đang gửi thẻ lên hệ thống xác thực...", "info");
 
-          showToast(`Nạp thẻ ${carrier} ${formatCurrency(amount)} thành công! Số dư: ${formatCurrency(nextBalance)}`);
-        } catch (err) {
-          showToast("Có lỗi xảy ra khi cộng tiền!", true);
-        } finally {
-          isTopupBusy = false;
-          if (btnEl) {
-            btnEl.disabled = false;
-            btnEl.textContent = "NẠP THẺ NGAY";
-          }
-        }
-      }, 450);
+    const res = await fetch("https://baconvn-api.onrender.com/api/card/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        telco: carrier,
+        code: pin,
+        serial: serial,
+        amount: amount,
+        requestId: requestId,
+        username: username
+      })
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok || data.ok === false) {
+      showToast(data.message || "Gửi thẻ thất bại, vui lòng thử lại.", "error");
+      return;
     }
+
+    if (serialEl) serialEl.value = "";
+    if (pinEl) pinEl.value = "";
+    showToast(data.message || "Đã gửi thẻ, đang chờ xác thực từ hệ thống.", "success");
+  } catch (err) {
+    showToast("Không kết nối được máy chủ nạp thẻ. Thử lại sau.", "error");
+  } finally {
+    isTopupBusy = false;
+    if (btnEl) {
+      btnEl.disabled = false;
+      btnEl.textContent = "NẠP THẺ NGAY";
+    }
+  }
+      }
 
     function saveOrderRecord(record) {
       const existing = loadStorage(STORAGE_KEYS.orders, []);
